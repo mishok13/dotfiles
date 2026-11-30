@@ -126,6 +126,33 @@ in
     };
   };
 
+  sops.secrets.resticImmichPassword = { };
+  sops.secrets.resticRestPassword = { };
+  sops.templates."restic-immich-env".content = ''
+    RESTIC_REST_USERNAME=bigboi
+    RESTIC_REST_PASSWORD=${config.sops.placeholder.resticRestPassword}
+  '';
+
+  services.restic.backups.immich = {
+    repository = "rest:http://100.99.75.13:8000/bigboi/immich";
+    passwordFile = config.sops.secrets.resticImmichPassword.path;
+    environmentFile = config.sops.templates."restic-immich-env".path;
+    initialize = true;
+    paths = [ "/mnt/media/immich" ];
+    exclude = [ "/mnt/media/immich/thumbs" ];
+    timerConfig = {
+      OnCalendar = "21:00";
+      Persistent = true;
+    };
+    pruneOpts = [
+      "--keep-daily 7"
+      "--keep-weekly 4"
+      "--keep-monthly 6"
+    ];
+    checkOpts = [ "--read-data-subset=2%" ];
+  };
+  systemd.services.restic-backups-immich.unitConfig.RequiresMountsFor = [ "/mnt/media/immich" ];
+
   fileSystems."/downloads" = {
     device = "/mnt/media/downloads";
     fsType = "none";
