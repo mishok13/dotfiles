@@ -132,7 +132,10 @@
     settings = {
       concurrent = 4;
     };
-    clear-docker-cache.enable = true;
+    clear-docker-cache = {
+      enable = true;
+      dates = "Mon 03:00";
+    };
     services = {
       default = {
         authenticationTokenConfigFile = config.sops.templates."gitlab-runner-auth".path;
