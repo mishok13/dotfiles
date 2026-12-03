@@ -1,68 +1,8 @@
 {
   config,
-  lib,
   pkgs,
   ...
 }:
-
-let
-  immichCompose = pkgs.writeText "immich-compose.yaml" ''
-    services:
-
-      immich-server:
-        container_name: immich_server
-        image: ghcr.io/immich-app/immich-server:v3.4.1@sha256:7c489add298fc2f92cda4c777de6462aa206877e04087b815f62c7664af0b53b
-        devices:
-          - /dev/dri:/dev/dri
-        volumes:
-          - /mnt/media/immich:/usr/src/app/upload
-        environment:
-          DB_PASSWORD: "858675bbcdb5101c"
-          DB_USERNAME: "postgres"
-          DB_DATABASE_NAME: "immich"
-          DB_HOSTNAME: "immich-db"
-          REDIS_HOSTNAME: "immich-redis"
-        ports:
-          - "2283:2283"
-        depends_on:
-          - immich-redis
-          - immich-db
-        restart: always
-        healthcheck:
-          disable: false
-
-      immich-machine-learning:
-        container_name: immich_machine_learning
-        image: ghcr.io/immich-app/immich-machine-learning:v3.4.1@sha256:8adebf414256f6e4f837bfbb66fa94f14f4da7260e3a1d65cbba49e4e35d8764
-        volumes:
-          - model-cache:/cache
-        restart: always
-        healthcheck:
-          disable: false
-
-      immich-redis:
-        container_name: immich_redis
-        image: docker.io/valkey/valkey:8.1.3-bookworm@sha256:fea8b3e67b15729d4bb70589eb03367bab9ad1ee89c876f54327fc7c6e618571
-        healthcheck:
-          test: redis-cli ping || exit 1
-        restart: always
-
-      immich-db:
-        container_name: immich_postgres
-        image: ghcr.io/immich-app/postgres:16-vectorchord0.3.0-pgvectors0.2.0@sha256:5b434f184ec644c4e1a4076e2e7d4bee45631646a52e956b5ff74ac51e79cc00
-        environment:
-          POSTGRES_PASSWORD: "858675bbcdb5101c"
-          POSTGRES_USER: postgres
-          POSTGRES_DB: immich
-          POSTGRES_INITDB_ARGS: "--data-checksums"
-        volumes:
-          - /mnt/media/immich-db:/var/lib/postgresql/data
-        restart: always
-
-    volumes:
-      model-cache:
-  '';
-in
 
 {
   imports = [
@@ -95,7 +35,6 @@ in
 
   networking.firewall.allowedTCPPorts = [
     2049
-    2283
     7878
     8989
     9091
@@ -107,24 +46,19 @@ in
     51413
   ];
 
-  # TODO: move DB password to sops secret
-  # TODO: move immich under native nix package
-  systemd.services.immich = {
-    description = "Immich photo management";
-    after = [
-      "docker.service"
-      "network-online.target"
+  services.postgresql = {
+    package = pkgs.postgresql_17;
+    initdbArgs = [
+      "--data-checksums"
+      "--allow-group-access"
     ];
-    wants = [ "network-online.target" ];
-    requires = [ "docker.service" ];
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart = "${pkgs.docker-compose}/bin/docker-compose -f ${immichCompose} up -d --remove-orphans";
-      ExecStop = "${pkgs.docker-compose}/bin/docker-compose -f ${immichCompose} down";
-    };
   };
+
+  services.immich = {
+    enable = true;
+    mediaLocation = "/mnt/media/immich";
+  };
+  systemd.services.immich-server.unitConfig.RequiresMountsFor = [ "/mnt/media/immich" ];
 
   sops.secrets.resticImmichPassword = { };
   sops.secrets.resticRestPassword = { };
