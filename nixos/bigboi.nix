@@ -59,6 +59,21 @@
     enable = true;
     mediaLocation = "/mnt/media/immich";
     accelerationDevices = [ "/dev/dri/renderD128" ];
+    settings = {
+      backup.database.cronExpression = "30 20 * * *";
+      server.externalDomain = "https://immich.mishok13.me";
+      ffmpeg = {
+        accel = "vaapi";
+        accelDecode = true;
+        preset = "medium";
+        targetResolution = "original";
+        targetVideoCodec = "hevc";
+        acceptedVideoCodecs = [
+          "hevc"
+          "h264"
+        ];
+      };
+    };
   };
   users.users.immich.extraGroups = [
     "video"
