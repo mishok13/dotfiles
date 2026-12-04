@@ -12,6 +12,7 @@
     ./blocky.nix
     ./caddy.nix
     ./bigboi/cache.nix
+    ./bigboi/immich-restore-test.nix
     ./bigboi/hardware-configuration.nix
   ];
 
