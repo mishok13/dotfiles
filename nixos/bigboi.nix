@@ -58,7 +58,13 @@
   services.immich = {
     enable = true;
     mediaLocation = "/mnt/media/immich";
+    accelerationDevices = [ "/dev/dri/renderD128" ];
   };
+  users.users.immich.extraGroups = [
+    "video"
+    "render"
+  ];
+  hardware.graphics.enable = true;
   systemd.services.immich-server.unitConfig.RequiresMountsFor = [ "/mnt/media/immich" ];
 
   sops.secrets.resticImmichPassword = { };
