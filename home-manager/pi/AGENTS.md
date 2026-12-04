@@ -13,6 +13,7 @@
 - Never rebase, merge, push, or otherwise modify commit history without an explicit request from the operator.
 - When work is ready, stage the changes and ask for approval; propose a commit message and wait for a clear yes
   before committing.
+- Do not add trailers to commit messages, PR descriptions, or comments, unless explicitly prompted by operator
 
 ### gh stack
 
@@ -49,6 +50,7 @@
 * When fixing reported issues, start by writing test cases reproducing the issue on existing code before
   proceeding to fix the issue
 * Use "boyscout rule" of improving existing code around the scoped changes.
+* When fixing regressions or refactoring, start by writing failing tests before proceeding to implementation
 
 ### Python
 
