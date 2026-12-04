@@ -82,6 +82,17 @@
       };
     in
     {
+      checks = {
+        x86_64-linux.pi-extensions = import ./home-manager/pi/check.nix {
+          pkgs = linuxPkgs;
+          inherit (llm-agents.packages.x86_64-linux) pi;
+        };
+        aarch64-darwin.pi-extensions = import ./home-manager/pi/check.nix {
+          pkgs = darwinPkgs;
+          inherit (llm-agents.packages.aarch64-darwin) pi;
+        };
+      };
+
       homeConfigurations = {
         "trakehner" = home-manager.lib.homeManagerConfiguration {
           modules = [
