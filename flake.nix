@@ -105,6 +105,7 @@
           modules = [
             ./home-manager/linux.nix
             ./home-manager/ghostty.nix
+            ./home-manager/restic-server.nix
             {
               home.username = "mishok13";
               home.homeDirectory = "/home/mishok13";

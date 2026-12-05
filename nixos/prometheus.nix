@@ -90,6 +90,17 @@
                   summary: "Filesystem almost full on {{ $labels.instance }}"
                   description: "Filesystem {{ $labels.mountpoint }} on {{ $labels.instance }} has less than 15% free space."
 
+          - name: systemd
+            rules:
+              - alert: SystemdUnitFailed
+                expr: node_systemd_unit_state{state="failed"} == 1
+                for: 5m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "{{ $labels.name }} failed on {{ $labels.instance }}"
+                  description: "systemd unit {{ $labels.name }} on {{ $labels.instance }} is in failed state."
+
           - name: tls
             rules:
               - alert: TLSCertExpiringSoon
@@ -171,6 +182,7 @@
               "https://hass.mishok13.me"
               "https://grafana.mishok13.me"
               "https://prometheus.mishok13.me"
+              "https://immich.mishok13.me"
             ];
           }
         ];
