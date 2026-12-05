@@ -182,6 +182,7 @@
               "https://hass.mishok13.me"
               "https://grafana.mishok13.me"
               "https://prometheus.mishok13.me"
+              "https://immich.mishok13.me"
             ];
           }
         ];
