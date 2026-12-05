@@ -31,6 +31,3 @@ nixos-boot config host=config:
 docker-services:
     rsync -avz orchestration/playbooks/templates/compose-orangepi.yaml orangepi:~/.config/compose.yaml
     ssh orangepi "cd ~/.config && docker compose up -d --remove-orphans --pull always"
-
-immich-restore-test host="bigboi":
-    ssh {{host}} 'sudo systemctl start immich-restore-test.service; rc=$?; journalctl -u immich-restore-test.service -o cat -n 25 --no-pager; exit $rc'
