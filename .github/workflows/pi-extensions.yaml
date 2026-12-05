@@ -1,0 +1,25 @@
+name: Verify pi extensions
+
+on:
+  pull_request:
+    paths:
+      - 'home-manager/pi/**'
+      - 'flake.nix'
+      - 'flake.lock'
+      - '.github/workflows/pi-extensions.yaml'
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31.11.5
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      - run: nix build -L .#checks.x86_64-linux.pi-extensions
