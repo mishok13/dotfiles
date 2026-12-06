@@ -42,6 +42,7 @@ in
     pkgs.fish
     pkgs.fzf
     pkgs.harper
+    pkgs.hcloud
     pkgs.hledger
     pkgs.htop
     pkgs.hyperfine
