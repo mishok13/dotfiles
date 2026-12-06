@@ -34,6 +34,7 @@ in
   };
 
   home.packages = [
+    pkgs.age
     pkgs.bat
     pkgs.cabal-install
     pkgs.clang
@@ -49,13 +50,14 @@ in
     pkgs.mise
     pkgs.nixfmt
     pkgs.nixos-rebuild
+    pkgs.nodejs
     pkgs.nurl
     pkgs.nushell
     pkgs.pre-commit
     pkgs.prek
     pkgs.ripgrep
-    pkgs.nodejs
     pkgs.rustup
+    pkgs.sops
     pkgs.starship
     pkgs.stow
     pkgs.tofu-ls

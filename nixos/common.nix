@@ -96,12 +96,11 @@
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
   sops.defaultSopsFile = ./secrets/secrets.yaml;
   sops.secrets.tailscaleAuthKey = { };
-  sops.secrets.gitlabRunnerAuthenticationToken = { };
+  sops.secrets."gitlabRunner/${config.networking.hostName}/token" = { };
 
-  # Create the GitLab runner authentication token file in the correct format
   sops.templates."gitlab-runner-auth".content = ''
     CI_SERVER_URL=https://gitlab.com
-    CI_SERVER_TOKEN=${config.sops.placeholder.gitlabRunnerAuthenticationToken}
+    CI_SERVER_TOKEN=${config.sops.placeholder."gitlabRunner/${config.networking.hostName}/token"}
   '';
 
   services.prometheus.exporters.node = {
@@ -142,7 +141,7 @@
         dockerImage = "debian:testing";
         requestConcurrency = 2;
         limit = 4;
-        description = "HomeLab runner";
+        description = config.networking.hostName;
       };
     };
   };
