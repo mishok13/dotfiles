@@ -25,6 +25,8 @@
     immich = 2283;
   };
 
+  services.gitlab-runner.services.default.registrationFlags = [ "--docker-devices /dev/kvm" ];
+
   services.nfs.server = {
     enable = true;
     exports = ''
