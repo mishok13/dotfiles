@@ -74,5 +74,9 @@ in
   home.file = {
     ".rgignore".text = ".git/\n" + homeIgnores;
     ".fdignore".text = homeIgnores;
+    ".local/bin/git-clean-merged" = {
+      source = ../../scripts/git_clean_merged.py;
+      executable = true;
+    };
   };
 }
