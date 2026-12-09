@@ -142,6 +142,11 @@
         requestConcurrency = 2;
         limit = 4;
         description = config.networking.hostName;
+        registrationFlags = [
+          "--env ${lib.escapeShellArg ''
+            NIX_CONFIG=extra-substituters = https://nix-cache.mishok13.me
+            extra-trusted-public-keys = cache.bigboi-1:s/pHwN4PlQy9Nk48gjV4qQEeiT/bm9UY8XPwi7U2BhY=''}"
+        ];
       };
     };
   };
