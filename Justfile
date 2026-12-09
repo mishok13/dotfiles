@@ -28,6 +28,21 @@ nixos-switch config host=config:
 nixos-boot config host=config:
     nix run 'nixpkgs#nixos-rebuild' -- boot --flake '.#{{ config }}' --target-host {{ host }} --sudo --build-host {{ host }}
 
+secrets:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    op inject -i nixos/secrets/secrets.tpl.yaml \
+      | sops encrypt --filename-override nixos/secrets/secrets.yaml > nixos/secrets/secrets.yaml.new
+    mv nixos/secrets/secrets.yaml.new nixos/secrets/secrets.yaml
+    for host in tiniboi beafiboi; do
+      for part in key cert; do
+        f="nixos/secrets/syncthing-$host-$part.pem"
+        op read "op://WebServer/Syncthing $host $part/notesPlain" \
+          | sops encrypt --filename-override "$f" > "$f.new"
+        mv "$f.new" "$f"
+      done
+    done
+
 docker-services:
     rsync -avz orchestration/playbooks/templates/compose-orangepi.yaml orangepi:~/.config/compose.yaml
     ssh orangepi "cd ~/.config && docker compose up -d --remove-orphans --pull always"

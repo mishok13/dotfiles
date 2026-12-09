@@ -13,11 +13,15 @@ let
 in
 {
   sops.secrets."syncthing/${hostname}/key" = {
+    format = "binary";
+    sopsFile = ./secrets/syncthing-${hostname}-key.pem;
     owner = "mishok13";
     group = "users";
     mode = "0600";
   };
   sops.secrets."syncthing/${hostname}/cert" = {
+    format = "binary";
+    sopsFile = ./secrets/syncthing-${hostname}-cert.pem;
     owner = "mishok13";
     group = "users";
     mode = "0644";
