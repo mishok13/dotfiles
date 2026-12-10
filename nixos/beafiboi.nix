@@ -21,6 +21,8 @@
   networking.firewall.allowedTCPPorts = [ 9400 ];
   system.stateVersion = "25.05";
 
+  services.gitlab-runner.services.default.registrationFlags = [ "--docker-devices /dev/kvm" ];
+
   caddy = {
     jellyfin = 8096;
     ollama = 11434;
