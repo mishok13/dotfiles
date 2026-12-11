@@ -12,7 +12,7 @@
     # maintenance leaves caddy untouched. Renovate bumps this commit monthly via the
     # `nixpkgs-caddy` customManager in renovate.json; the caddy-hash workflow then
     # syncs flake.lock and fixes the vendor hash.
-    nixpkgs-caddy.url = "github:nixos/nixpkgs/4df1b885d76a54e1aa1a318f8d16fd6005b6401f";
+    nixpkgs-caddy.url = "github:nixos/nixpkgs/a349d4b3ce421fa2a68b233bf13609665ebf0884";
 
     home-manager = {
       url = "github:nix-community/home-manager";
