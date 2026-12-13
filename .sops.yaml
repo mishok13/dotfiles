@@ -6,7 +6,7 @@ keys:
   - &beafiboi age1qjlvxj4d4ynrev9kjph4wmf0az5e0xm8lpp80yh8lqfc82l9xsqqagvkqm
   - &bigboi age12ph9dv74qm69t6tfnzesptjk4ev32cskzufz2t2laq0zcxr7we4qewayjd
 creation_rules:
-  - path_regex: nixos/secrets/[^/]+\.(yaml|json|env|ini)$
+  - path_regex: nixos/secrets/[^/]+\.(yaml|json|env|ini|pem)$
     key_groups:
     - age:
       - *mishok13

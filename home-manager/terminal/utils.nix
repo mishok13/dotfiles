@@ -35,6 +35,7 @@ in
 
   home.packages = [
     pkgs.age
+    pkgs.age-plugin-yubikey
     pkgs.bat
     pkgs.cabal-install
     pkgs.clang
@@ -68,6 +69,7 @@ in
     pkgs.uiua
     pkgs.uv
     pkgs.watchexec
+    pkgs.yubikey-manager
     pkgs.zola
   ];
 
