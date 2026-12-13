@@ -5,6 +5,9 @@
   ...
 }:
 
+let
+  targetsDir = "/etc/prometheus/targets";
+in
 {
   sops.secrets.hassToken = {
     owner = "prometheus";
@@ -126,9 +129,9 @@
     scrapeConfigs = [
       {
         job_name = "caddy";
-        static_configs = [
+        file_sd_configs = [
           {
-            targets = [ "127.0.0.1:2019" ];
+            files = [ "${targetsDir}/caddy.json" ];
           }
         ];
       }
@@ -136,7 +139,7 @@
         job_name = "nodes";
         file_sd_configs = [
           {
-            files = [ "/etc/prometheus/targets/nodes.json" ];
+            files = [ "${targetsDir}/nodes.json" ];
           }
         ];
       }
@@ -238,10 +241,17 @@
       "prometheus.service"
       "tailscaled.service"
     ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${pkgs.bash}/bin/bash -c '${pkgs.tailscale}/bin/tailscale status --json | ${pkgs.uv}/bin/uv run ${./prometheus/tailscale_prometheus_sd.py} > /etc/prometheus/targets/nodes.json'";
-    };
+    serviceConfig.Type = "oneshot";
+    path = [
+      pkgs.tailscale
+      pkgs.uv
+    ];
+    script = ''
+      status="$(tailscale status --json)"
+      sd=${./prometheus/tailscale_prometheus_sd.py}
+      uv run "$sd" --port 9100 --tag tag:homelab --tag tag:server <<< "$status" > ${targetsDir}/nodes.json
+      uv run "$sd" --port 2019 --tag tag:caddy <<< "$status" > ${targetsDir}/caddy.json
+    '';
   };
 
   systemd.timers.prometheus-tailscale-targets = {

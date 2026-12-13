@@ -70,7 +70,7 @@ def parse_worktrees(porcelain: str) -> list[Worktree]:
 def patch_ids(*args: str) -> set[str]:
     patch = run(["git", *args], stdout=PIPE, check=True).stdout
     ids = run(["git", "patch-id"], input=patch, stdout=PIPE, check=True).stdout
-    return {line.split()[0] for line in ids.splitlines()}
+    return {line.split()[0].decode() for line in ids.splitlines()}
 
 
 def merged_reason(*, branch: str, target: str) -> str | None:
