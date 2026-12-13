@@ -33,6 +33,7 @@ in
       };
       globalConfig = ''
         acme_dns cloudflare {env.CF_API_TOKEN}
+        metrics
       '';
       virtualHosts = lib.mapAttrs' (name: port: {
         name = "${name}.mishok13.me";

@@ -3,6 +3,18 @@
 	metrics
 }
 
+:2019 {
+	@metrics {
+		remote_ip 100.64.0.0/10 192.168.0.0/24
+	}
+	handle @metrics {
+		metrics /metrics
+	}
+	handle {
+		respond "Forbidden" 403
+	}
+}
+
 hass.mishok13.me {
 	reverse_proxy http://localhost:8123
 }
