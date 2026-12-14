@@ -2,6 +2,8 @@
 
 * Never use jargon when replying to operator
 * Aim for brevity when replying to operator
+* Stick to ADS-STE100 standard when replying to operator or writing text to be consumed by an LLM such as skills
+  or prompts
 
 ## Tools
 
@@ -15,10 +17,13 @@
   before committing.
 - Do not add trailers to commit messages, PR descriptions, or comments, unless explicitly prompted by operator
 
+
 ### gh stack
 
-- Always pass `--base <default-branch>` to `gh stack init`. Get the default branch from GitHub (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`), never from local `origin/HEAD`.
-- Before any `gh stack push` / `submit` / `link`, check `gh stack view --json | jq -r .trunk` matches that branch. Stop if it does not.
+- Always pass `--base <default-branch>` to `gh stack init`. Get the default branch from GitHub (`gh repo view
+  --json defaultBranchRef -q .defaultBranchRef.name`), never from local `origin/HEAD`.
+- Before any `gh stack push` / `submit` / `link`, check `gh stack view --json | jq -r .trunk` matches that
+  branch. Stop if it does not.
 
 ### just
 
@@ -50,7 +55,8 @@
 * When fixing reported issues, start by writing test cases reproducing the issue on existing code before
   proceeding to fix the issue
 * Use "boyscout rule" of improving existing code around the scoped changes.
-* When fixing regressions or refactoring, start by writing failing tests before proceeding to implementation
+* When fixing regressions start by writing failing tests before proceeding to implementation
+* Rely on snapshot testing when performing refactoring
 
 ### Python
 
@@ -58,12 +64,17 @@
 * Always add type annotations for application/library code
 * Prefer dataclasses over tuples or dicts for return types
 * Functions/methods should accept protocols/ABCs for arguments and return concrete types
-* Functions with arity over 2 (except `self`/`cls`) should be written to accept only keyword-only parameters
-  (e.g. `def x(*, foo, bar, baz)`)
+* Functions/methods with arity over 2 (except `self`/`cls`) should be written to accept only keyword-only
+  parameters (e.g. `def x(*, foo, bar, baz)`). Exceptions to the rule: test code and FastAPI route definitions.
+* Code should aim to be side-effect free (with the exception of logging statements)
 * Avoid authoring docstrings unless explicitly prompted
 * `TypedDict` is always preferable over bare `dict`
-* Encode invariants using types
+* Prefer dataclasses over tuples or dicts for return types
 * Prefer unions of `Literal[str]` over `StrEnum`
+* Tests should lean to Chicago/Detroit style of testing
+* Mocks are to be used exclusively for filesystem, network and database access, never for owned library code
+* Mandate type annotations for application/library code
+* Encode invariants using types
 * Use `py-spy` or `profiling.sampling` for profiling
 
 ### Rust
@@ -71,12 +82,16 @@
 * Always use latest Rust edition for new projects
 * Respect and fix clippy warnings
 * Prefer `expect()` over `unwrap()`
-* Use newtypes
+* Use newtypes for encoding invariants
 * Use `eyre` for error handling
 * Use `tracing` for observability
 * Use `axum` for HTTP serving
 * Use `criterion` for benchmarking
 * Use `cargo flamegraph` for profiling
+
+### TypeScript
+
+* Use `Temporal` instead of `Date`
 
 ## Workflow
 
