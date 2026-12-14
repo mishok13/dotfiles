@@ -20,13 +20,16 @@ type CopilotUser = {
   quota_snapshots: { premium_interactions: Quota };
 };
 
+const STATUS_KEY = "copilot-credits";
+const PROVIDER = "github-copilot";
+
 async function fetchQuota(): Promise<CopilotUser> {
   const auth = JSON.parse(
     await readFile(join(homedir(), ".pi/agent/auth.json"), "utf8"),
   );
   const res = await fetch("https://api.github.com/copilot_internal/user", {
     headers: {
-      Authorization: `Bearer ${auth["github-copilot"].refresh}`,
+      Authorization: `Bearer ${auth[PROVIDER].refresh}`,
       Accept: "application/json",
     },
   });
@@ -80,10 +83,15 @@ function projectionText(ctx: ExtensionContext, pct: number): string {
 
 async function refresh(
   ctx: ExtensionContext,
+  model = ctx.model,
 ): Promise<CopilotUser | undefined> {
+  if (model?.provider !== PROVIDER || !ctx.modelRegistry.isUsingOAuth(model)) {
+    ctx.ui.setStatus(STATUS_KEY, undefined);
+    return undefined;
+  }
   const data = await fetchQuota().catch((e: Error) => {
     ctx.ui.setStatus(
-      "copilot-credits",
+      STATUS_KEY,
       ctx.ui.theme.fg("error", `credits: ${e.message}`),
     );
     return undefined;
@@ -91,13 +99,17 @@ async function refresh(
   if (!data) return undefined;
   const q = data.quota_snapshots.premium_interactions;
   const text = `credits ${fmt(q.remaining)}/${fmt(q.entitlement)} (${Math.round(q.percent_remaining)}%) · ${projectionText(ctx, projectedPercent(data))} · resets in ${daysLeft(data.quota_reset_date)}d`;
-  ctx.ui.setStatus("copilot-credits", text);
+  ctx.ui.setStatus(STATUS_KEY, text);
   return data;
 }
 
 export default function (pi: ExtensionAPI) {
   pi.on("session_start", async (_event, ctx) => {
     await refresh(ctx);
+  });
+
+  pi.on("model_select", async (event, ctx) => {
+    await refresh(ctx, event.model);
   });
 
   pi.on("agent_settled", async (_event, ctx) => {
