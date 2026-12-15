@@ -33,6 +33,7 @@ in
       };
       globalConfig = ''
         acme_dns cloudflare {env.CF_API_TOKEN}
+        admin 127.0.0.1:2019
         metrics
       '';
       virtualHosts = lib.mapAttrs' (name: port: {
