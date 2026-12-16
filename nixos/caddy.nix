@@ -45,7 +45,7 @@ in
       extraConfig = ''
         :2019 {
           @metrics {
-            remote_ip 100.64.0.0/10 192.168.0.0/24
+            remote_ip private_ranges 100.64.0.0/10
           }
           handle @metrics {
             metrics /metrics
