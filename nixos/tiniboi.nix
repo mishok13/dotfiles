@@ -18,6 +18,7 @@
     ./alertmanager.nix
     ./grafana.nix
     ./prometheus.nix
+    ./tailscale-exporter.nix
     ./syncthing.nix
     ./tiniboi/hardware-configuration.nix
   ];
