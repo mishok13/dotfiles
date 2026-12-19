@@ -249,8 +249,10 @@ in
     script = ''
       status="$(tailscale status --json)"
       sd=${./prometheus/tailscale_prometheus_sd.py}
-      uv run "$sd" --port 9100 --tag tag:homelab --tag tag:server <<< "$status" > ${targetsDir}/nodes.json
-      uv run "$sd" --port 2019 --tag tag:caddy <<< "$status" > ${targetsDir}/caddy.json
+      uv run "$sd" --port 9100 --tag tag:homelab --tag tag:server <<< "$status" > ${targetsDir}/nodes.json.tmp
+      uv run "$sd" --port 2019 --tag tag:caddy <<< "$status" > ${targetsDir}/caddy.json.tmp
+      mv ${targetsDir}/nodes.json.tmp ${targetsDir}/nodes.json
+      mv ${targetsDir}/caddy.json.tmp ${targetsDir}/caddy.json
     '';
   };
 
