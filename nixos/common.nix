@@ -6,6 +6,8 @@
 }:
 
 {
+  imports = [ ./offsite-backup.nix ];
+
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.systemd-boot.configurationLimit = 10;
@@ -108,8 +110,12 @@
     openFirewall = true;
     enabledCollectors = [
       "systemd"
+      "textfile"
     ];
+    extraFlags = [ "--collector.textfile.directory=/var/lib/prometheus-node-exporter-text" ];
   };
+
+  systemd.tmpfiles.rules = [ "d /var/lib/prometheus-node-exporter-text 0755 root root -" ];
 
   virtualisation.docker = {
     enable = true;

@@ -113,7 +113,7 @@ Follow the style of `nixos/caddy.nix` (option set, `lib.mkIf`). Behaviour:
       IdentitiesOnly yes
     ```
   - `services.restic.backups.offsite`:
-    - `repository = "sftp:storagebox-offsite:/restic";` (verify path in 1.5)
+    - `repository = "sftp:storagebox-offsite:/home/restic";` (verify path in 1.5)
     - `passwordFile` = the password secret path
     - `initialize = true;`
     - `paths`, `exclude` from options
@@ -229,7 +229,7 @@ Add a block to the `Provision OrangePi` play in `orchestration/playbooks/playboo
    in 1.3, `IdentityFile /etc/restic-offsite/ssh-key`.
 7. Template `templates/restic-offsite.env` to `/etc/restic-offsite/env`, mode `0600`:
    ```
-   RESTIC_REPOSITORY=sftp:storagebox-offsite:/restic
+   RESTIC_REPOSITORY=sftp:storagebox-offsite:/home/restic
    RESTIC_PASSWORD_FILE=/etc/restic-offsite/password
    RESTIC_CACHE_DIR=/var/cache/restic-offsite
    ```
