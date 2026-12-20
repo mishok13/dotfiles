@@ -123,10 +123,54 @@ in
                 annotations:
                   summary: "TLS cert expired: {{ $labels.instance }}"
                   description: "TLS certificate for {{ $labels.instance }} has expired"
+
+          - name: tailscale
+            rules:
+              - alert: TailscaleDeviceAdded
+                expr: time() - tailscale_devices_created_timestamp < 3600
+                labels:
+                  severity: info
+                  notify: once
+                annotations:
+                  summary: "New tailnet device: {{ $labels.name }}"
+                  description: "{{ $labels.hostname }} ({{ $labels.os }}, user {{ $labels.user }}) joined the tailnet."
+
+              - alert: TailscaleDeviceRemoved
+                expr: |
+                  (
+                    last_over_time(tailscale_devices_created_timestamp[2h])
+                    unless on(id) tailscale_devices_created_timestamp
+                  )
+                  and on() (tailscale_scrape_collector_success{collector="devices"} == 1)
+                for: 5m
+                labels:
+                  severity: warning
+                  notify: once
+                annotations:
+                  summary: "Device removed from tailnet: {{ $labels.name }}"
+                  description: "{{ $labels.hostname }} ({{ $labels.os }}, user {{ $labels.user }}) is no longer in the tailnet."
+
+              - alert: TailscaleExporterFailing
+                expr: tailscale_scrape_collector_success{collector="devices"} == 0
+                for: 15m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "tailscale-exporter cannot list devices"
+                  description: "Check OAuth client/secret and journalctl -u prometheus-tailscale-exporter on tiniboi."
       ''
     ];
 
     scrapeConfigs = [
+      {
+        job_name = "tailscale";
+        scrape_interval = "60s";
+        static_configs = [
+          {
+            targets = [ "127.0.0.1:9250" ];
+          }
+        ];
+      }
       {
         job_name = "caddy";
         file_sd_configs = [
