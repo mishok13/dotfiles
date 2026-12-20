@@ -24,4 +24,14 @@
     # TODO: this is probably going to cause some headaches later on
     database.createLocally = true;
   };
+
+  services.postgresqlBackup = {
+    enable = true;
+    databases = [
+      "miniflux"
+      "atuin"
+    ];
+    compression = "zstd";
+    startAt = "*-*-* 01:15:00";
+  };
 }

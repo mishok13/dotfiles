@@ -6,7 +6,7 @@ repository per host.
 | Host | What goes off-site | Size today |
 |---|---|---|
 | bigboi | Immich `upload`, `library`, `profile`, `backups` (DB dumps) | ~275 GB |
-| tiniboi | `pg_dump` of `miniflux` and `atuin`, `~/nonwork/notes` | <1 GB |
+| tiniboi | `pg_dump` of `miniflux` and `atuin` | <1 GB |
 | orangepi | Home Assistant backups, Omada autobackups, Matter server data | ~3 GB |
 
 Steps marked **OPERATOR** must be done by the human. Everything else is for the implementing agent.
@@ -161,7 +161,7 @@ In `nixos/tiniboi.nix` add:
 ```nix
 offsiteBackup = {
   subAccount = "<FILL>";
-  paths = [ "/var/backup/postgresql" "/home/mishok13/nonwork/notes" ];
+  paths = [ "/var/backup/postgresql" ];
   onCalendar = "*-*-* 03:00:00";
 };
 ```
@@ -170,7 +170,7 @@ Steps:
 1. `just nixos-build tiniboi` → success.
 2. Ask operator, then `just nixos-switch tiniboi`.
 3. `ssh tiniboi sudo systemctl start postgresqlBackup-miniflux postgresqlBackup-atuin`, then
-   `ssh tiniboi sudo ls -la /var/backup/postgresql`. Expect `miniflux.sql.zst` and `atuin.sql.zst`, non-empty.
+   `ssh tiniboi sudo ls -la /var/backup/postgresql`. Expect `miniflux.sql.zstd` and `atuin.sql.zstd`, non-empty.
 4. `ssh tiniboi sudo systemctl start restic-backups-offsite`, then
    `ssh tiniboi journalctl -u restic-backups-offsite -n 50 --no-pager`. Expect a snapshot created and check
    passed.
@@ -305,7 +305,7 @@ Do this once after all phases, read-only against the backups, into scratch locat
   restic snapshots
   restic restore latest --target /tmp/restore-test --include /var/backup/postgresql
   sudo -u postgres createdb miniflux_restore_test
-  zstdcat /tmp/restore-test/var/backup/postgresql/miniflux.sql.zst | sudo -u postgres psql -q miniflux_restore_test
+  zstdcat /tmp/restore-test/var/backup/postgresql/miniflux.sql.zstd | sudo -u postgres psql -q miniflux_restore_test
   sudo -u postgres psql -tAc "select count(*) from entries" miniflux_restore_test
   ```
   Expect a non-zero count. Then **ask the operator** before dropping `miniflux_restore_test` and removing
