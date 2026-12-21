@@ -298,18 +298,9 @@ Stage, ask for approval. Suggested message: `prometheus: alert on stale off-site
 
 Do this once after all phases, read-only against the backups, into scratch locations only.
 
-- tiniboi:
-  ```sh
-  sudo -i
-  set -a; . <(systemctl show restic-backups-offsite -p Environment --value | tr ' ' '\n'); set +a
-  restic snapshots
-  restic restore latest --target /tmp/restore-test --include /var/backup/postgresql
-  sudo -u postgres createdb miniflux_restore_test
-  zstdcat /tmp/restore-test/var/backup/postgresql/miniflux.sql.zstd | sudo -u postgres psql -q miniflux_restore_test
-  sudo -u postgres psql -tAc "select count(*) from entries" miniflux_restore_test
-  ```
-  Expect a non-zero count. Then **ask the operator** before dropping `miniflux_restore_test` and removing
-  `/tmp/restore-test`.
+- tiniboi: see "Restore" below. The dumps contain `CREATE DATABASE` and `\connect miniflux`; feeding them to
+  `psql` unfiltered writes into the **live** database. Always strip those lines first.
+  Then **ask the operator** before dropping `miniflux_restore_test` and removing `/tmp/restore-test`.
 - bigboi: `restic ls latest /mnt/media/immich/backups` lists the latest DB dump. Restore one photo from
   `upload` to `/tmp/restore-test` and compare its `sha256sum` with the original.
 - orangepi: restore latest to `/tmp/restore-test`, check that the newest HA backup `.tar` and the newest Omada
@@ -322,3 +313,76 @@ worked.
 
 - Old `config_miniflux-db` Docker volume on orangepi (699 MB) looks unused.
 - Optional extra paths: sonarr/radarr built-in backups on bigboi, jellyfin config on beafiboi.
+
+## Restore
+
+Commands verified on 2026-12-21. Run as root. Restore into scratch locations, never over live data.
+
+### tiniboi (Postgres dumps)
+
+`restic-offsite` is a wrapper installed by NixOS with the repository and password already set.
+
+```sh
+sudo restic-offsite snapshots
+sudo restic-offsite restore latest --target /tmp/restore-test --include /var/backup/postgresql
+```
+
+The dumps are made with `pg_dump -C`: they start with `CREATE DATABASE <db>` and `\connect <db>`. Loaded
+as-is, they write into the live database. To load into a scratch database, strip those lines and check none
+are left:
+
+```sh
+cd /tmp
+sudo zstdcat /tmp/restore-test/var/backup/postgresql/miniflux.sql.zstd \
+  | sed -E '/^(CREATE DATABASE|ALTER DATABASE|\\connect) /d' > /tmp/miniflux-restore.sql
+grep -ciE '^(\\c|CREATE DATABASE|ALTER DATABASE)' /tmp/miniflux-restore.sql   # must print 0
+sudo -u postgres createdb -T template0 miniflux_restore_test
+sudo -u postgres psql -X -q -v ON_ERROR_STOP=1 -d miniflux_restore_test < /tmp/miniflux-restore.sql
+sudo -u postgres psql -tAc "select count(*) from entries" miniflux_restore_test
+```
+
+`-T template0` is needed while `template1` has the collation version mismatch.
+
+For a real disaster recovery (database gone), load the unfiltered dump into the `postgres` database; it
+recreates and connects to the original database itself:
+`zstdcat miniflux.sql.zstd | sudo -u postgres psql -X -v ON_ERROR_STOP=1 postgres`.
+
+### bigboi (Immich)
+
+```sh
+sudo restic-offsite snapshots
+sudo restic-offsite ls latest /mnt/media/immich/backups
+sudo restic-offsite ls latest /mnt/media/immich/upload --recursive
+sudo restic-offsite restore latest --target /tmp/restore-test --include <path>
+```
+
+Full restore: `sudo restic-offsite restore latest --target /`, with `immich-server` stopped. Then restore the
+newest `immich-db-backup-*.sql.gz` following the Immich docs.
+
+### orangepi (Home Assistant, Omada, Matter)
+
+```sh
+sudo sh -c 'set -a; . /etc/restic-offsite/env; /usr/local/bin/restic snapshots'
+sudo sh -c 'set -a; . /etc/restic-offsite/env; /usr/local/bin/restic restore latest --target /tmp/restore-test --include "<path>"'
+```
+
+Home Assistant `.tar` backups are restored through the HA UI. Omada `.cfg` files through Settings → Maintenance
+→ Restore.
+
+### Without the host (new machine)
+
+Need from 1Password: `Restic offsite <host>` (restic password) and `Restic offsite <host> SSH` (key).
+
+```sh
+op read "op://WebServer/Restic offsite <host> SSH/private key?ssh-format=openssh" > /tmp/k && chmod 600 /tmp/k
+export RESTIC_PASSWORD_COMMAND='op read "op://WebServer/Restic offsite <host>/password"'
+restic -r sftp:<subuser>@u756880.your-storagebox.de:/home/restic \
+  -o sftp.command='ssh -p 23 -i /tmp/k -o IdentitiesOnly=yes <subuser>@u756880.your-storagebox.de -s sftp' \
+  snapshots --no-cache
+rm /tmp/k
+```
+
+Verified from the workstation on 2026-12-21. On Fedora use `/usr/bin/ssh` in `sftp.command`: the nix `ssh`
+cannot parse the system crypto-policies config.
+
+Sub-accounts: bigboi `u756880-sub1`, orangepi `u756880-sub2`, tiniboi `u756880-sub5`.
