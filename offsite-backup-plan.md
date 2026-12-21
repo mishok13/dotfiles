@@ -279,7 +279,7 @@ In `nixos/prometheus.nix`, add a group to the rules string:
                   description: "No successful off-site backup on {{ $labels.instance }} for over 36 hours."
 
               - alert: OffsiteBackupMissing
-                expr: count(restic_offsite_last_success_timestamp_seconds) < 3
+                expr: count(restic_offsite_last_success_timestamp_seconds) < 3 or absent(restic_offsite_last_success_timestamp_seconds)
                 for: 2h
                 labels:
                   severity: critical
