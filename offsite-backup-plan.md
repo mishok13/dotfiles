@@ -28,7 +28,8 @@ Steps marked **OPERATOR** must be done by the human. Everything else is for the 
 ## Phase 0: prerequisites (OPERATOR)
 
 1. Order a Storage Box BX11 in the Hetzner Console (EU location). Note the main user `uNNNNNN`.
-2. Storage Box settings: enable automatic snapshots, daily, keep 7. Disable Samba, WebDAV on the main account.
+2. Storage Box settings: automatic snapshots weekly, Sunday 03:00, keep 8 (managed in `mishkovskyidotnet`
+   `tf/storage.tf`). Disable Samba, WebDAV on the main account.
 3. Create three sub-accounts. For each: base directory as below, SSH enabled, "external reachability" on,
    Samba off, WebDAV off, read-only off. Note the generated user name (`uNNNNNN-subN`) and password.
 
