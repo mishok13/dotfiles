@@ -1,0 +1,12 @@
+[Unit]
+Description=restic off-site backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/restic-offsite/env
+ExecStart=/usr/local/bin/restic backup /home/ubuntu/.config/home-assistant/backups /var/lib/docker/volumes/config_omada-data/_data/autobackup /var/lib/docker/volumes/config_hass-matter-data/_data
+ExecStart=/usr/local/bin/restic forget --prune --keep-daily 7 --keep-weekly 4 --keep-monthly 6
+ExecStart=/usr/local/bin/restic check --read-data-subset=10%
+ExecStartPost=/bin/sh -c 'echo "restic_offsite_last_success_timestamp_seconds $(date +%%s)" > /var/lib/node_exporter/restic_offsite.prom.tmp && mv /var/lib/node_exporter/restic_offsite.prom.tmp /var/lib/node_exporter/restic_offsite.prom'
