@@ -31,11 +31,14 @@ in
       hidden = true;
       ignores = [ ".git/" ];
     };
+
+    parallel.enable = true;
   };
 
   home.packages = [
     pkgs.age
     pkgs.age-plugin-yubikey
+    pkgs.apm-cli
     pkgs.bat
     pkgs.cabal-install
     pkgs.clang
