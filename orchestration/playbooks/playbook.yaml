@@ -105,6 +105,78 @@
       notify:
         - Caddy | Restart
 
+    - name: Restic offsite | Configure
+      become: true
+      tags:
+        - backup
+      block:
+        - name: Restic offsite | Download restic
+          ansible.builtin.get_url:
+            url: https://github.com/restic/restic/releases/download/v0.19.1/restic_0.19.1_linux_arm64.bz2
+            dest: /tmp/restic_0.19.1_linux_arm64.bz2
+            checksum: sha256:a5f64aaab53d51e311fa3829124c5b703f2d14cf187d8640b6be3b2b49376465
+            mode: "0644"
+        - name: Restic offsite | Install restic
+          ansible.builtin.shell:
+            cmd: bzip2 -dc /tmp/restic_0.19.1_linux_arm64.bz2 > /usr/local/bin/restic && chmod 0755 /usr/local/bin/restic
+            creates: /usr/local/bin/restic
+        - name: Restic offsite | Config directory
+          ansible.builtin.file:
+            path: /etc/restic-offsite
+            state: directory
+            mode: "0700"
+        - name: Restic offsite | Password
+          ansible.builtin.copy:
+            content: "{{ lookup('ansible.builtin.pipe', 'op read \"op://WebServer/Restic offsite orangepi/password\"') }}"
+            dest: /etc/restic-offsite/password
+            mode: "0600"
+          no_log: true
+        - name: Restic offsite | SSH key
+          ansible.builtin.copy:
+            content: "{{ lookup('ansible.builtin.pipe', 'op read \"op://WebServer/Restic offsite orangepi SSH/private key?ssh-format=openssh\"') }}\n"
+            dest: /etc/restic-offsite/ssh-key
+            mode: "0600"
+          no_log: true
+        - name: Restic offsite | Known hosts
+          ansible.builtin.blockinfile:
+            path: /root/.ssh/known_hosts
+            create: true
+            mode: "0600"
+            marker: "# {mark} ANSIBLE MANAGED BLOCK restic-offsite"
+            block: "[u756880.your-storagebox.de]:23 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIICf9svRenC/PLKIL9nk6K/pxQgoiFC41wTNvoIncOxs"
+        - name: Restic offsite | SSH config
+          ansible.builtin.blockinfile:
+            path: /root/.ssh/config
+            create: true
+            mode: "0600"
+            marker: "# {mark} ANSIBLE MANAGED BLOCK restic-offsite"
+            block: |
+              Host storagebox-offsite
+                HostName u756880.your-storagebox.de
+                User u756880-sub2
+                Port 23
+                IdentityFile /etc/restic-offsite/ssh-key
+                IdentitiesOnly yes
+        - name: Restic offsite | Environment
+          ansible.builtin.copy:
+            src: templates/restic-offsite.env
+            dest: /etc/restic-offsite/env
+            mode: "0600"
+        - name: Restic offsite | Systemd units
+          ansible.builtin.copy:
+            src: "templates/{{ item }}"
+            dest: "/etc/systemd/system/{{ item }}"
+            mode: "0644"
+          loop:
+            - restic-offsite.service
+            - restic-offsite.timer
+        - name: Restic offsite | Enable timer
+          ansible.builtin.systemd:
+            name: restic-offsite.timer
+            daemon_reload: true
+            enabled: true
+            state: started
+
   handlers:
     - name: Handlers
       ansible.builtin.import_tasks: tasks/handlers.yaml

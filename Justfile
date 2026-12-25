@@ -42,6 +42,12 @@ secrets:
         mv "$f.new" "$f"
       done
     done
+    for host in tiniboi bigboi; do
+      f="nixos/secrets/restic-offsite-$host-ssh-key.pem"
+      op read "op://WebServer/Restic offsite $host SSH/private key?ssh-format=openssh" \
+        | sops encrypt --filename-override "$f" > "$f.new"
+      mv "$f.new" "$f"
+    done
 
 docker-services:
     rsync -avz orchestration/playbooks/templates/compose-orangepi.yaml orangepi:~/.config/compose.yaml

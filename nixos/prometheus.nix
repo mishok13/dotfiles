@@ -124,6 +124,26 @@ in
                   summary: "TLS cert expired: {{ $labels.instance }}"
                   description: "TLS certificate for {{ $labels.instance }} has expired"
 
+          - name: backups
+            rules:
+              - alert: OffsiteBackupStale
+                expr: time() - restic_offsite_last_success_timestamp_seconds > 36 * 3600
+                for: 30m
+                labels:
+                  severity: critical
+                annotations:
+                  summary: "Off-site backup stale on {{ $labels.instance }}"
+                  description: "No successful off-site backup on {{ $labels.instance }} for over 36 hours."
+
+              - alert: OffsiteBackupMissing
+                expr: count(restic_offsite_last_success_timestamp_seconds) < 3 or absent(restic_offsite_last_success_timestamp_seconds)
+                for: 2h
+                labels:
+                  severity: critical
+                annotations:
+                  summary: "Off-site backup metric missing"
+                  description: "Fewer than 3 hosts report an off-site backup timestamp."
+
           - name: tailscale
             rules:
               - alert: TailscaleDeviceAdded

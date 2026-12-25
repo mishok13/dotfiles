@@ -110,6 +110,18 @@
   };
   systemd.services.restic-backups-immich.unitConfig.RequiresMountsFor = [ "/mnt/media/immich" ];
 
+  offsiteBackup = {
+    subAccount = "u756880-sub1";
+    paths = [
+      "/mnt/media/immich/upload"
+      "/mnt/media/immich/library"
+      "/mnt/media/immich/profile"
+      "/mnt/media/immich/backups"
+    ];
+    onCalendar = "*-*-* 23:00:00";
+    requiresMountsFor = [ "/mnt/media/immich" ];
+  };
+
   fileSystems."/downloads" = {
     device = "/mnt/media/downloads";
     fsType = "none";

@@ -32,4 +32,10 @@
     rss = 8080;
     atuin = 8888;
   };
+
+  offsiteBackup = {
+    subAccount = "u756880-sub5";
+    paths = [ "/var/backup/postgresql" ];
+    onCalendar = "*-*-* 03:00:00";
+  };
 }
