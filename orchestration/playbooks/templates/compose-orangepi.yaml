@@ -2,7 +2,7 @@ services:
 
   omada-controller:
     container_name: omada-controller
-    image: mbentley/omada-controller:6.3@sha256:6bcc2ab1f70f943351e46d0a6a1d95488bda25035520694922586e26a62c75e6
+    image: mbentley/omada-controller:6.3@sha256:a96bc813f258abec0b3d841df51a8101168efc51e511ecfaff478f2756d9c6b9
     restart: unless-stopped
     ulimits:
       nofile:
