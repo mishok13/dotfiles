@@ -3,8 +3,9 @@ name: Verify Nix and Home Manager
 on:
   pull_request:
     paths:
-      - 'nixos/**'
-      - 'home-manager/**'
+      - 'nix/**'
+      - 'pi/**'
+      - 'secrets/**'
       - 'flake.nix'
       - 'flake.lock'
       - '.github/workflows/nix.yaml'
@@ -16,30 +17,39 @@ permissions: {}
 jobs:
   build:
     name: Build ${{ matrix.target }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
         include:
-          - target: clydesdale
+          - target: mishok13@clydesdale
             type: home-manager
-          - target: trakehner
+            runner: ubuntu-latest
+          - target: mishok13@trakehner
             type: home-manager
+            runner: ubuntu-latest
+          - target: Andrii.Mishkovskyi@F14H6N9DF0
+            type: home-manager
+            runner: macos-latest
           - target: tiniboi
             type: nixos
+            runner: ubuntu-latest
           - target: beafiboi
             type: nixos
+            runner: ubuntu-latest
           - target: bigboi
             type: nixos
+            runner: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: wimpysworld/nothing-but-nix@v10
+      - if: ${{ runner.os == 'Linux' }}
+        uses: wimpysworld/nothing-but-nix@v10
       - uses: cachix/install-nix-action@v31.11.5
         with:
           nix_path: nixpkgs=channel:nixos-unstable
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
       - if: ${{ matrix.type == 'home-manager' }}
-        run: nix run nixpkgs#home-manager -- build --flake .#${{ matrix.target }}
+        run: nix run nixpkgs#home-manager -- build --flake ".#${{ matrix.target }}"
       - if: ${{ matrix.type == 'nixos' }}
         run: nix run nixpkgs#nixos-rebuild -- build --flake .#${{ matrix.target }} --show-trace

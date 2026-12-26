@@ -3,11 +3,11 @@ export NIX_CONFIG := "access-tokens = github.com=" + `gh auth token`
 test-renovate:
     nix run nixpkgs#renovate -- --platform=local --repository-cache=reset
 
-apply profile=`hostname`:
-    home-manager switch --flake .#{{profile}}
+apply host=`hostname` user=env('USER'):
+    home-manager switch --flake '.#{{user}}@{{host}}'
 
-build profile=`hostname`:
-    home-manager build --flake .#{{profile}}
+build host=`hostname` user=env('USER'):
+    home-manager build --flake '.#{{user}}@{{host}}'
 
 cache-push:
     #!/usr/bin/env sh
@@ -31,19 +31,19 @@ nixos-boot config host=config:
 secrets:
     #!/usr/bin/env bash
     set -euo pipefail
-    op inject -i nixos/secrets/secrets.tpl.yaml \
-      | sops encrypt --filename-override nixos/secrets/secrets.yaml > nixos/secrets/secrets.yaml.new
-    mv nixos/secrets/secrets.yaml.new nixos/secrets/secrets.yaml
+    op inject -i secrets/secrets.tpl.yaml \
+      | sops encrypt --filename-override secrets/secrets.yaml > secrets/secrets.yaml.new
+    mv secrets/secrets.yaml.new secrets/secrets.yaml
     for host in tiniboi beafiboi; do
       for part in key cert; do
-        f="nixos/secrets/syncthing-$host-$part.pem"
+        f="secrets/syncthing-$host-$part.pem"
         op read "op://WebServer/Syncthing $host $part/notesPlain" \
           | sops encrypt --filename-override "$f" > "$f.new"
         mv "$f.new" "$f"
       done
     done
     for host in tiniboi bigboi; do
-      f="nixos/secrets/restic-offsite-$host-ssh-key.pem"
+      f="secrets/restic-offsite-$host-ssh-key.pem"
       op read "op://WebServer/Restic offsite $host SSH/private key?ssh-format=openssh" \
         | sops encrypt --filename-override "$f" > "$f.new"
       mv "$f.new" "$f"

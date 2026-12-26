@@ -5,14 +5,14 @@ on:
     branches:
       - main
     paths:
-      - 'home-manager/fish/**'
+      - 'nix/modules/home/terminal/fish/**'
       - '**/*.fish'
       - '.github/workflows/fish.yaml'
   pull_request:
     branches:
       - main
     paths:
-      - 'home-manager/fish/**'
+      - 'nix/modules/home/terminal/fish/**'
       - '**.fish'
       - '.github/workflows/fish.yaml'
 
@@ -31,7 +31,7 @@ jobs:
       - name: Verify Fish scripts
         run: |
           nix profile install nixpkgs#fish
-          find home-manager/fish -name "*.fish" -print0 | while IFS= read -r -d '' file; do
+          find nix/modules/home/terminal/fish -name "*.fish" -print0 | while IFS= read -r -d '' file; do
             echo "Checking $file..."
             fish --no-execute "$file"
           done

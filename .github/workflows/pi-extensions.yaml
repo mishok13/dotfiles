@@ -3,7 +3,8 @@ name: Verify pi extensions
 on:
   pull_request:
     paths:
-      - 'home-manager/pi/**'
+      - 'pi/**'
+      - 'nix/checks/pi-extensions.nix'
       - 'flake.nix'
       - 'flake.lock'
       - '.github/workflows/pi-extensions.yaml'

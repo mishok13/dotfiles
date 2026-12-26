@@ -39,7 +39,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["nixos/tiniboi/caddy\\.nix$"],
+      "managerFilePatterns": ["nix/modules/nixos/caddy\\.nix$"],
       "matchStrings": [
         "\"github\\.com/caddy-dns/cloudflare@(?<currentValue>[^\"]+)\""
       ],
