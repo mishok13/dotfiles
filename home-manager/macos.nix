@@ -25,6 +25,7 @@ in
     ./common.nix
     ./editors.nix
     ./terminal.nix
+    ./terminal/docker-credentials.nix
     ./kitty.nix
     ./ghostty.nix
     ./terminal/llm.nix
@@ -41,6 +42,8 @@ in
       RunAtLoad = true;
     };
   };
+
+  programs.docker-cli.settings.credsStore = "osxkeychain";
 
   home.packages = [
     (pkgs.azure-cli.withExtensions [

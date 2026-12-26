@@ -16,6 +16,7 @@
     ./editors.nix
     ./kitty.nix
     ./terminal.nix
+    ./terminal/docker-credentials.nix
     ./terminal/llm.nix
     ./syncthing.nix
   ];
@@ -26,6 +27,8 @@
     enable = false;
     gpu.enable = false;
   };
+
+  programs.docker-cli.settings.credsStore = "secretservice";
 
   services.emacs = {
     enable = true;

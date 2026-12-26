@@ -9,20 +9,6 @@ in
       enable = true;
     };
 
-    docker-cli = {
-      enable = true;
-      settings = {
-        auths = {
-          "ghcr.io" = { };
-          "gnvasandbox.azurecr.io" = { };
-          "gnvatest.azurecr.io" = { };
-          "gnvapreprod.azurecr.io" = { };
-          "shellgeneva.azurecr.io" = { };
-        };
-        credsStore = if isMacOS then "osxkeychain" else "secretservice";
-      };
-    };
-
     lazydocker = {
       enable = true;
     };
@@ -48,7 +34,6 @@ in
     pkgs.docker-client
     pkgs.docker-buildx
     pkgs.docker-compose
-    pkgs.docker-credential-helpers
     pkgs.dive
     pkgs.kubectl
     pkgs.krew
