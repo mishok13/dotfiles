@@ -41,6 +41,7 @@ in
     };
     uv.enable = true;
     parallel.enable = true;
+    htop.enable = true;
   };
 
   home.packages = [ pkgs.just ];

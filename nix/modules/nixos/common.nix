@@ -11,9 +11,8 @@
     inputs.sops-nix.nixosModules.sops
     ./user.nix
     ./offsite-backup.nix
+    ./crisis-tools.nix
   ];
-
-  home-manager.useGlobalPkgs = false;
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;

@@ -10,8 +10,14 @@ in
       enableFishIntegration = true;
     };
 
+    fish.shellAbbrs = {
+      kns = "kubens";
+      kx = "kubectx";
+      k = "kubectl";
+      kgp = "kubectl get pods";
+    };
+
     kubecolor.enable = true;
-    htop.enable = true;
     k9s.enable = true;
     nushell = {
       enable = true;

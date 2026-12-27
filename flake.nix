@@ -44,6 +44,33 @@
     inputs.blueprint {
       inherit inputs;
       prefix = "nix";
+      nixpkgs = {
+        overlays = [
+          (
+            _final: prev:
+            let
+              stable = inputs.nixpkgs-stable.legacyPackages.${prev.stdenv.hostPlatform.system};
+            in
+            {
+              inherit (stable) emacs emacsPackagesFor azure-cli;
+            }
+          )
+        ];
+        config.allowUnfreePredicate =
+          pkg:
+          let
+            lib = inputs.nixpkgs.lib;
+            nvidiaLicenses = lib.attrValues (lib.filterAttrs (n: _: lib.hasPrefix "nvidia" n) lib.licenses);
+          in
+          builtins.elem (lib.getName pkg) [
+            "copilot-language-server"
+            "helvetica-neue-lt-std"
+            "nvidia-kernel-modules"
+            "nvidia-settings"
+            "nvidia-x11"
+          ]
+          || lib.all (l: builtins.elem l nvidiaLicenses) (lib.toList (pkg.meta.license or [ ]));
+      };
       systems = [
         "x86_64-linux"
         "aarch64-darwin"

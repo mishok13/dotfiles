@@ -10,13 +10,15 @@ with `prefix = "nix"`: outputs are derived from the folder layout under `nix/`, 
 - `nix/hosts/<host>/users/<user>.nix` — Home Manager config for that user on that host. On NixOS hosts it is
   wired in automatically; on hosts without `configuration.nix` it is a standalone config named `<user>@<host>`
 - `nix/modules/nixos/<name>` — reusable NixOS modules, imported as `flake.nixosModules.<name>`
-  (`common` pulls in sops-nix and `user`; `monitoring` is prometheus + grafana + alertmanager)
+  (`common` pulls in sops-nix, `user`, `offsite-backup` and `crisis-tools`; `monitoring` is prometheus +
+  grafana + alertmanager + tailscale-exporter)
 - `nix/modules/home/<name>` — reusable Home Manager modules, imported as `flake.homeModules.<name>`
   (`linux-desktop`, `macos`, `server` are the per-kind profiles)
 - `nix/packages/<name>` — own packages (`perSystem.self.<name>` inside modules)
 - `nix/checks/<name>.nix` — flake checks
 - `nix/devshell.nix` — `nix develop` shell with just, nixfmt, prek, prettier, sops
 - `nix/lib/default.nix` — shared data (`flake.lib.syncthingDevices`)
+- `flake.nix` sets the nixpkgs overlay (stable emacs, azure-cli) and the unfree allow list for every host and user
 - Module arguments available everywhere: `inputs`, `flake`, `perSystem` (e.g. `perSystem.llm-agents.pi`)
 - `secrets/` — SOPS-encrypted secrets, generated from 1Password via `just secrets`
 - `pi/` — agent instructions, skills and pi extensions (linked into `~` by `nix/modules/home/llm.nix`)

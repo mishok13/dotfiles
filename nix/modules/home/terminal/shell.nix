@@ -19,10 +19,6 @@
         l = "eza -la";
         c = "bat";
         hm = "home-manager";
-        kns = "kubens";
-        kx = "kubectx";
-        k = "kubectl";
-        kgp = "kubectl get pods";
         d = "docker";
         dbl = "docker build .";
         drn = "docker run --rm ";

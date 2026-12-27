@@ -47,8 +47,6 @@
   };
   hardware.nvidia-container-toolkit.enable = true;
 
-  nixpkgs.config.allowUnfree = true;
-
   services.ollama = {
     enable = true;
     package = pkgs.ollama-cuda.override {
