@@ -56,13 +56,13 @@ repos:
         pass_filenames: false
       - id: pi-prettier
         name: prettier (pi extensions)
-        entry: nix shell --inputs-from . nixpkgs#prettier --command prettier --write
+        entry: nix develop --command prettier --write
         language: system
-        files: ^home-manager/pi/
+        files: ^pi/
         types_or: [ts, json]
       - id: pi-check
         name: tsc + prettier (pi extensions)
         entry: bash -c 'nix build --no-link ".#checks.$(nix eval --impure --raw --expr builtins.currentSystem).pi-extensions"'
         language: system
-        files: ^home-manager/pi/
+        files: ^pi/
         pass_filenames: false

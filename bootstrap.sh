@@ -31,4 +31,4 @@ fi
 sudo install -m 644 $HOME/nonwork/dotfiles/nix.custom.conf /etc/nix/nix.custom.conf
 sudo systemctl restart nix-daemon
 
-nix run home-manager/master -- switch --flake $HOME/nonwork/dotfiles/home-manager#mishok13
+nix run home-manager/master -- switch --flake $HOME/nonwork/dotfiles

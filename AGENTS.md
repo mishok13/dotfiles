@@ -2,12 +2,27 @@
 
 ## Repository Structure
 
-- `home-manager/` — Home Manager configurations per profile
-- `nixos/` — NixOS system configurations per host
-- `nixos/<host>/hardware-configuration.nix` — Host-specific hardware config
-- `nixos/common.nix` — Shared NixOS config (docker, tailscale, gitlab-runner, etc.)
+The flake uses [blueprint](https://numtide.github.io/blueprint/main/getting-started/folder_structure/)
+with `prefix = "nix"`: outputs are derived from the folder layout under `nix/`, `flake.nix` only lists inputs.
+
+- `nix/hosts/<host>/configuration.nix` — NixOS host (output `nixosConfigurations.<host>`)
+- `nix/hosts/<host>/hardware-configuration.nix` and other host-only files sit next to it
+- `nix/hosts/<host>/users/<user>.nix` — Home Manager config for that user on that host. On NixOS hosts it is
+  wired in automatically; on hosts without `configuration.nix` it is a standalone config named `<user>@<host>`
+- `nix/modules/nixos/<name>` — reusable NixOS modules, imported as `flake.nixosModules.<name>`
+  (`common` pulls in sops-nix, `user`, `offsite-backup` and `crisis-tools`; `monitoring` is prometheus +
+  grafana + alertmanager + tailscale-exporter)
+- `nix/modules/home/<name>` — reusable Home Manager modules, imported as `flake.homeModules.<name>`
+  (`linux-desktop`, `macos`, `server` are the per-kind profiles)
+- `nix/packages/<name>` — own packages (`perSystem.self.<name>` inside modules)
+- `nix/checks/<name>.nix` — flake checks
+- `nix/devshell.nix` — `nix develop` shell with just, nixfmt, prek, prettier, sops
+- `nix/lib/default.nix` — shared data (`flake.lib.syncthingDevices`)
+- `flake.nix` sets the nixpkgs overlay (stable emacs, azure-cli) and the unfree allow list for every host and user
+- Module arguments available everywhere: `inputs`, `flake`, `perSystem` (e.g. `perSystem.llm-agents.pi`)
+- `secrets/` — SOPS-encrypted secrets, generated from 1Password via `just secrets`
+- `pi/` — agent instructions, skills and pi extensions (linked into `~` by `nix/modules/home/llm.nix`)
 - `orchestration/` — Ansible playbooks and Docker Compose templates (legacy, being migrated to NixOS)
-- `flake.nix` — Nix flake entry point
 - `nix.custom.conf` — `/etc/nix/nix.custom.conf` for non-NixOS machines (homelab cache, bigboi builder), installed by `bootstrap.sh`
 - `Justfile` — Task runner commands
 
@@ -16,8 +31,8 @@
 ### Home Manager (user environment)
 
 ```
-just build <profile>    # Build home-manager config (default: current hostname)
-just apply <profile>    # Apply home-manager config (default: current hostname)
+just build [host] [user]   # Build <user>@<host> home-manager config (default: current hostname and $USER)
+just apply [host] [user]   # Apply <user>@<host> home-manager config
 ```
 
 ### NixOS (system configuration)
@@ -38,10 +53,10 @@ just docker-services  # Deploy orangepi compose file via rsync+ssh
 
 ## NixOS Host Conventions
 
-- Each host has a `nixos/<host>.nix` file and a `nixos/<host>/hardware-configuration.nix`
+- Each host has `nix/hosts/<host>/configuration.nix` and `nix/hosts/<host>/hardware-configuration.nix`
 - Docker Compose stacks are embedded in nix config via `pkgs.writeText` and managed as systemd oneshot services
 - Secrets use SOPS with age keys (`sops.secrets.*` in nix, `.sops.yaml` for key config)
-- All hosts import `common.nix` (docker, tailscale, openssh, gitlab-runner, prometheus node exporter)
+- All hosts import `flake.nixosModules.common` (docker, tailscale, openssh, gitlab-runner, prometheus node exporter)
 
 ## Current Hosts
 
