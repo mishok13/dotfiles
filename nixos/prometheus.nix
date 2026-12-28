@@ -24,6 +24,13 @@ in
           http:
             preferred_ip_protocol: ip4
             fail_if_not_ssl: true
+        tcp_ssh:
+          prober: tcp
+          timeout: 5s
+          tcp:
+            preferred_ip_protocol: ip4
+            query_response:
+              - expect: "^SSH-2.0-"
     '';
   };
 
@@ -71,7 +78,7 @@ in
                   severity: critical
                 annotations:
                   summary: "Probe failed for {{ $labels.instance }}"
-                  description: "HTTP probe for {{ $labels.instance }} has been failing for more than 5 minutes."
+                  description: "Probe for {{ $labels.instance }} has been failing for more than 5 minutes."
 
           - name: node
             rules:
@@ -143,6 +150,24 @@ in
                 annotations:
                   summary: "Off-site backup metric missing"
                   description: "Fewer than 3 hosts report an off-site backup timestamp."
+
+              - alert: StorageboxAlmostFull
+                expr: storagebox_used_bytes / storagebox_size_bytes > 0.8
+                for: 1h
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "Storage box over 80% full"
+                  description: "Storage box uses {{ $value | humanizePercentage }} of its quota."
+
+              - alert: StorageboxMetricsStale
+                expr: time() - storagebox_last_collect_timestamp_seconds > 3 * 3600 or absent(storagebox_last_collect_timestamp_seconds)
+                for: 30m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: "Storage box usage metrics stale"
+                  description: "No storage box usage reading for over 3 hours. Check journalctl -u storagebox-metrics on tiniboi."
 
           - name: tailscale
             rules:
@@ -251,6 +276,32 @@ in
               "https://prometheus.mishok13.me"
               "https://immich.mishok13.me"
             ];
+          }
+        ];
+        relabel_configs = [
+          {
+            source_labels = [ "__address__" ];
+            target_label = "__param_target";
+          }
+          {
+            source_labels = [ "__param_target" ];
+            target_label = "instance";
+          }
+          {
+            target_label = "__address__";
+            replacement = "127.0.0.1:9115";
+          }
+        ];
+      }
+      {
+        job_name = "blackbox_tcp";
+        metrics_path = "/probe";
+        params = {
+          module = [ "tcp_ssh" ];
+        };
+        static_configs = [
+          {
+            targets = [ "u756880.your-storagebox.de:23" ];
           }
         ];
         relabel_configs = [
