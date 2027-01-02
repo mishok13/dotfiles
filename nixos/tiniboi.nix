@@ -19,6 +19,7 @@
     ./grafana.nix
     ./prometheus.nix
     ./tailscale-exporter.nix
+    ./storagebox-metrics.nix
     ./syncthing.nix
     ./tiniboi/hardware-configuration.nix
   ];
