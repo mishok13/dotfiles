@@ -17,7 +17,7 @@ repos:
         args: [--strict]
 
   - repo: https://github.com/woodruffw/zizmor-pre-commit
-    rev: v1.33.1
+    rev: v1.34.0
     hooks:
       - id: zizmor
 
@@ -32,7 +32,7 @@ repos:
       - id: nixfmt-nix
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.8
     hooks:
       - id: ruff-check
         types_or: [ python ]
